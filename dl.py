@@ -22,7 +22,7 @@ def run_website():
     if request.method == 'POST':
         if request.form.get('download') == 'Download':
             download_subscriptions()
-        return 'Running download'
+        return 'Download complete'
     return render_template('control.html')
 
 def longer_than_a_minute(info, *, incomplete):
