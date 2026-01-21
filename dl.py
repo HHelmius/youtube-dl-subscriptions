@@ -8,10 +8,25 @@ from glob import glob
 import os
 import feedparser
 import yt_dlp
+from flask import Flask, request, render_template
 
 RETRY_TIME = 3600*12 # 12h of reattempts if the video wasn't processed the first time
 MIN_UPLOADED_TIME = 3600*1 # Minimum time the video has to have been uploaded before attempting
 
+app = Flask(__name__)
+
+path = None
+
+@app.route('/', methods = ['GET', 'POST'])
+def run_website():
+    if request.method == 'POST':
+        if request.form.get('download') == 'Download':
+            download_subscriptions()
+        return 'Running download'
+    return render_template('control.html')
+
+def test():
+    print('Running dl')
 
 def longer_than_a_minute(info, *, incomplete):
     """Download only videos longer than a minute (or with unknown duration)"""
@@ -19,9 +34,10 @@ def longer_than_a_minute(info, *, incomplete):
     if duration and duration < 60:
         return 'The video is too short'
 
-def main():
-    path_of_file = str(os.path.dirname(os.path.realpath(__file__)))
+def project_path():
+    return str(os.path.dirname(os.path.realpath(__file__)))
 
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('-d',
                         '--directory',
@@ -29,17 +45,21 @@ def main():
                         help="Specify the directory to save the file")
     args = parser.parse_args()
     path = args.directory if args.directory[-1] == '/' else args.directory+'/'
+    app.run(debug = True)
+
+
+def download_subscriptions():
     if sys.version_info[0] < 3:
         raise Exception('Must be using Python 3')
 
 
-    if len(glob(f'{path_of_file}/last.txt')) == 0:
-        with open(f'{path_of_file}/last.txt', 'w') as f:
+    if len(glob(f'{project_path()}/last.txt')) == 0:
+        with open(f'{project_path()}/last.txt', 'w') as f:
             f.write(str(time()))
             print('Initialized a last.txt file with current timestamp.')
 
     else:
-        with open(f'{path_of_file}/last.txt', 'r') as f:
+        with open(f'{project_path()}/last.txt', 'r') as f:
             content = f.read()
 
 
@@ -47,7 +67,7 @@ def main():
 
         urls = []
 
-        with open(f'{path_of_file}/subscriptions.csv', 'r', encoding='utf8') as f:
+        with open(f'{project_path()}/subscriptions.csv', 'r', encoding='utf8') as f:
             for row in f.read().splitlines()[1:]:
                 if len(row.strip())==0:
                     continue
@@ -67,7 +87,7 @@ def main():
                     videos.append(feed['items'][j]['link'])
 
         ftime = time()
-        with open(f'{path_of_file}/last.txt', 'w') as f:
+        with open(f'{project_path()}/last.txt', 'w') as f:
             f.write(str(ftime))
 
         if len(videos) == 0:
