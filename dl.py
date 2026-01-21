@@ -41,6 +41,7 @@ def main():
                         default = '.',
                         help="Specify the directory to save the file")
     args = parser.parse_args()
+    global path
     path = args.directory if args.directory[-1] == '/' else args.directory+'/'
     app.run(host = '0.0.0.0', debug = True)
 
