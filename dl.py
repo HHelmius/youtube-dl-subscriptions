@@ -91,6 +91,7 @@ def download_subscriptions():
             print('Sorry, no new video found')
         else:
             print(str(len(videos))+' new videos found')
+            print(f'Will save in {path}')
 
         ydl_opts = {
             'match_filter': longer_than_a_minute,
