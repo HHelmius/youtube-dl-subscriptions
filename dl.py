@@ -52,12 +52,12 @@ def download_subscriptions():
 
 
     if len(glob(f'{project_path()}/last.txt')) == 0:
-        with open(f'{project_path()}/last.txt', 'w') as f:
+        with open(f'{project_path()}/last.txt', 'w', encoding='utf8') as f:
             f.write(str(time()))
             print('Initialized a last.txt file with current timestamp.')
 
     else:
-        with open(f'{project_path()}/last.txt', 'r') as f:
+        with open(f'{project_path()}/last.txt', 'r', encoding='utf8') as f:
             content = f.read()
 
 
@@ -85,7 +85,7 @@ def download_subscriptions():
                     videos.append(feed['items'][j]['link'])
 
         ftime = time()
-        with open(f'{project_path()}/last.txt', 'w') as f:
+        with open(f'{project_path()}/last.txt', 'w', encoding='utf8') as f:
             f.write(str(ftime))
 
         if len(videos) == 0:
