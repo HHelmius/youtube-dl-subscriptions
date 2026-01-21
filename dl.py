@@ -25,9 +25,6 @@ def run_website():
         return 'Running download'
     return render_template('control.html')
 
-def test():
-    print('Running dl')
-
 def longer_than_a_minute(info, *, incomplete):
     """Download only videos longer than a minute (or with unknown duration)"""
     duration = info.get('duration')
