@@ -9,6 +9,9 @@ import os
 import feedparser
 import yt_dlp
 from flask import Flask, request, render_template
+import logging
+
+logger = logging.getLogger(__name__)
 
 RETRY_TIME = 3600*12 # 12h of reattempts if the video wasn't processed the first time
 MIN_UPLOADED_TIME = 3600*1 # Minimum time the video has to have been uploaded before attempting
@@ -54,7 +57,7 @@ def download_subscriptions():
     if len(glob(f'{project_path()}/last.txt')) == 0:
         with open(f'{project_path()}/last.txt', 'w', encoding='utf8') as f:
             f.write(str(time()))
-            print('Initialized a last.txt file with current timestamp.')
+            logger.debug('Initialized a last.txt file with current timestamp.')
 
     else:
         with open(f'{project_path()}/last.txt', 'r', encoding='utf8') as f:
@@ -75,7 +78,7 @@ def download_subscriptions():
         videos = []
         min_upload_time_stamp = datetime.utcfromtimestamp(float(time())-MIN_UPLOADED_TIME)
         for i, url in enumerate(urls):
-            print('Parsing through channel '+str(i+1)+' out of '+str(len(urls)), end='\r')
+            logger.info('Parsing through channel '+str(i+1)+' out of '+str(len(urls)), end='\r')
             feed = feedparser.parse(url)
             for j in range(0,len(feed['items'])):
 
@@ -89,10 +92,10 @@ def download_subscriptions():
             f.write(str(ftime))
 
         if len(videos) == 0:
-            print('Sorry, no new video found')
+            logger.info('No new video found')
         else:
-            print(str(len(videos))+' new videos found')
-            print(f'Will save in {path}')
+            logger.info(str(len(videos))+' new videos found')
+            logger.debug(f'Will save in {path}')
 
         ydl_opts = {
             'match_filter': longer_than_a_minute,
