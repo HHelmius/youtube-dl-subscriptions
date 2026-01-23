@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
+"""
+Script for running a website to trigger downloading of videos from a list of youtube subscriptions
+"""
 
+import logging
 from time import time, mktime
 from datetime import datetime
 import argparse
@@ -9,7 +13,6 @@ import os
 import feedparser
 import yt_dlp
 from flask import Flask, request, render_template
-import logging
 
 logger = logging.getLogger(__name__)
 
