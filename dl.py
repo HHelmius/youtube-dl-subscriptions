@@ -57,8 +57,7 @@ def get_videos_from_subscriptions():
     """
     Returns a list of video urls from channels in the subscriptions.csv file stored together with
     the script. Urls to videos are only added if they were uploaded later than the time found in the
-    last.txt file found together with the script. The last.txt file is also updated with the current
-    time after parsing
+    last.txt file found together with the script. 
 
     If no last.txt file is found, one is created and an empty list returned.
     """
@@ -99,18 +98,20 @@ def get_videos_from_subscriptions():
             if min_upload_time_stamp > video_upload_time > previous_time:
                 videos.append(feed['items'][j]['link'])
 
-    ftime = time()
-    with open(f'{project_path()}/last.txt', 'w', encoding='utf8') as f:
-        f.write(str(ftime))
 
     return videos
 
 def download_videos(videos):
     """
-    Downloads videos to the path in the global path variable
+    Downloads videos to the path in the global path variable. Updates the last.txt file before
+    starting, with the current time.
     args:
         videos: List of urls
     """
+    ftime = time()
+    with open(f'{project_path()}/last.txt', 'w', encoding='utf8') as f:
+        f.write(str(ftime))
+
     if len(videos) == 0:
         logger.info('No new video found')
     else:
@@ -125,6 +126,7 @@ def download_videos(videos):
         'extractor-args': 'youtube:player_client=android,web'}
     with yt_dlp.YoutubeDL(ydl_opts) as ydl:
         ydl.download(videos)
+
 
 if __name__ == '__main__':
     main()
